@@ -61,128 +61,37 @@
   </div>
 </template>
 
-<script>
-import { Geolocation } from '@capacitor/geolocation';
-import { Capacitor } from '@capacitor/core';
+<script setup>
+import { onMounted } from 'vue'
+import { Capacitor } from '@capacitor/core'
+import { useLogger } from './composables/useLogger.js'
+import { useGeolocation } from './composables/useGeolocation.js'
 
-export default {
-  name: 'App',
-  data() {
-    return {
-      permissionStatus: 'Unknown',
-      locationStatus: 'Not requested',
-      location: null,
-      error: null,
-      isLoading: false,
-      logs: []
-    }
-  },
-  computed: {
-    permissionClass() {
-      switch (this.permissionStatus.toLowerCase()) {
-        case 'granted': return 'success';
-        case 'denied': return 'error';
-        case 'prompt': return 'warning';
-        default: return 'neutral';
-      }
-    }
-  },
-  async mounted() {
-    this.addLog('App mounted - starting geolocation demo');
-    this.addLog(`Platform: ${Capacitor.getPlatform()}`);
-    this.addLog(`Native platform: ${Capacitor.isNativePlatform()}`);
-    
-    // Automatically request location on app start (this is where the iOS bug might occur)
-    await this.requestLocation();
-  },
-  methods: {
-    addLog(message) {
-      const timestamp = new Date().toLocaleTimeString();
-      this.logs.unshift({ timestamp, message });
-      console.log(`[${timestamp}] ${message}`);
-    },
-    
-    async checkPermissions() {
-      try {
-        this.addLog('Checking geolocation permissions...');
-        const permissions = await Geolocation.checkPermissions();
-        this.permissionStatus = permissions.location;
-        this.addLog(`Permission status: ${permissions.location}`);
-      } catch (error) {
-        this.addLog(`Error checking permissions: ${error.message}`);
-        this.error = `Permission check failed: ${error.message}`;
-      }
-    },
-    
-    async requestPermissions() {
-      try {
-        this.addLog('Requesting geolocation permissions...');
-        const permissions = await Geolocation.requestPermissions();
-        this.permissionStatus = permissions.location;
-        this.addLog(`Permission granted: ${permissions.location}`);
-        return permissions.location === 'granted';
-      } catch (error) {
-        this.addLog(`Error requesting permissions: ${error.message}`);
-        this.error = `Permission request failed: ${error.message}`;
-        return false;
-      }
-    },
-    
-    async requestLocation() {
-      if (this.isLoading) return;
-      
-      this.isLoading = true;
-      this.error = null;
-      this.locationStatus = 'Requesting...';
-      
-      try {
-        this.addLog('Starting location request...');
-        
-        // Check current permissions first
-        await this.checkPermissions();
-        
-        // Request permissions if not granted
-        if (this.permissionStatus !== 'granted') {
-          this.addLog('Permissions not granted, requesting...');
-          const granted = await this.requestPermissions();
-          if (!granted) {
-            this.locationStatus = 'Permission denied';
-            this.addLog('Location request aborted - permission denied');
-            return;
-          }
-        }
-        
-        this.addLog('Getting current position...');
-        const coordinates = await Geolocation.getCurrentPosition({
-          enableHighAccuracy: true,
-          timeout: 10000
-        });
-        
-        this.location = {
-          latitude: coordinates.coords.latitude,
-          longitude: coordinates.coords.longitude,
-          accuracy: coordinates.coords.accuracy,
-          timestamp: coordinates.timestamp
-        };
-        
-        this.locationStatus = 'Success';
-        this.addLog(`Location obtained: ${coordinates.coords.latitude}, ${coordinates.coords.longitude}`);
-        
-      } catch (error) {
-        this.error = error.message;
-        this.locationStatus = 'Failed';
-        this.addLog(`Location request failed: ${error.message}`);
-        
-        // Log additional error details for debugging
-        if (error.code) {
-          this.addLog(`Error code: ${error.code}`);
-        }
-      } finally {
-        this.isLoading = false;
-      }
-    }
-  }
-}
+// Initialize composables
+const logger = useLogger()
+const {
+  permissionStatus,
+  locationStatus,
+  location,
+  error,
+  isLoading,
+  permissionClass,
+  checkPermissions,
+  requestLocation
+} = useGeolocation(logger)
+
+// Destructure logs from logger
+const { logs } = logger
+
+// App initialization on mount
+onMounted(async () => {
+  logger.addLog('App mounted - starting geolocation demo')
+  logger.addLog(`Platform: ${Capacitor.getPlatform()}`)
+  logger.addLog(`Native platform: ${Capacitor.isNativePlatform()}`)
+  
+  // Automatically request location on app start (this is where the iOS bug might occur)
+  await requestLocation()
+})
 </script>
 
 <style scoped>
