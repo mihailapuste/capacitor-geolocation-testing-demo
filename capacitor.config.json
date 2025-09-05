@@ -1,0 +1,10 @@
+{
+  "appId": "com.geolocation-demo.app",
+  "appName": "geolocation-demo",
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false
+    }
+  }
+}
