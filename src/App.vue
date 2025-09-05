@@ -16,26 +16,6 @@
         </div>
       </div>
 
-      <div v-if="location" class="location-card">
-        <h2>Current Location</h2>
-        <div class="location-item">
-          <span class="label">Latitude:</span>
-          <span class="value">{{ location.latitude }}</span>
-        </div>
-        <div class="location-item">
-          <span class="label">Longitude:</span>
-          <span class="value">{{ location.longitude }}</span>
-        </div>
-        <div class="location-item">
-          <span class="label">Accuracy:</span>
-          <span class="value">{{ location.accuracy }}m</span>
-        </div>
-        <div class="location-item">
-          <span class="label">Timestamp:</span>
-          <span class="value">{{ new Date(location.timestamp).toLocaleString() }}</span>
-        </div>
-      </div>
-
       <div v-if="error" class="error-card">
         <h2>Error</h2>
         <p>{{ error }}</p>
@@ -48,15 +28,6 @@
         <button @click="checkPermissions">Check Permissions</button>
       </div>
 
-      <div class="logs">
-        <h2>Debug Log</h2>
-        <div class="log-container">
-          <div v-for="(log, index) in logs" :key="index" class="log-entry">
-            <span class="timestamp">{{ log.timestamp }}</span>
-            <span class="message">{{ log.message }}</span>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -67,12 +38,10 @@ import { Capacitor } from '@capacitor/core'
 import { useLogger } from './composables/useLogger.js'
 import { useGeolocation } from './composables/useGeolocation.js'
 
-// Initialize composables
 const logger = useLogger()
 const {
   permissionStatus,
   locationStatus,
-  location,
   error,
   isLoading,
   permissionClass,

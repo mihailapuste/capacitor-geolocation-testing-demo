@@ -23,9 +23,15 @@ export function useGeolocation(logger) {
       const permissions = await Geolocation.checkPermissions()
       permissionStatus.value = permissions.location
       logger.addLog(`Permission status: ${permissions.location}`)
+      
+      // Show alert with permission status
+      alert(`Permission Check Result:\n${permissions.location}`)
     } catch (err) {
       logger.addLog(`Error checking permissions: ${err.message}`)
       error.value = `Permission check failed: ${err.message}`
+      
+      // Show alert with error
+      alert(`Permission Check Error:\n${err.message}`)
     }
   }
 
@@ -35,10 +41,18 @@ export function useGeolocation(logger) {
       const permissions = await Geolocation.requestPermissions()
       permissionStatus.value = permissions.location
       logger.addLog(`Permission granted: ${permissions.location}`)
+      
+      // Show alert with permission request result
+      alert(`Permission Request Result:\n${permissions.location}`)
+      
       return permissions.location === 'granted'
     } catch (err) {
       logger.addLog(`Error requesting permissions: ${err.message}`)
       error.value = `Permission request failed: ${err.message}`
+      
+      // Show alert with error
+      alert(`Permission Request Error:\n${err.message}`)
+      
       return false
     }
   }
